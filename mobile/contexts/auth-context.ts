@@ -38,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await AsyncStorage.removeItem('token');
         setUser(null);
       }
+
       throw error;
     }
   };

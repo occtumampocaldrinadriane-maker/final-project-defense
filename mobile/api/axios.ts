@@ -1,4 +1,3 @@
-
 import axiosClient from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -6,7 +5,6 @@ const axios = axiosClient.create({
     baseURL: `${process.env.EXPO_PUBLIC_API_URL}/api`,
     headers: {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
     },
 });
 

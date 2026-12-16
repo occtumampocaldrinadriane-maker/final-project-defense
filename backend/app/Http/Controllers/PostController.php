@@ -11,8 +11,7 @@ class PostController extends Controller
     // Get all posts
     public function getAllPost()
     {
-        $posts = Post::latest()
-            ->get();
+        $posts = Post::latest()->get();
 
         return response()->json([
             'posts' => $posts
@@ -22,7 +21,7 @@ class PostController extends Controller
     // Get single post
     public function getPost($id)
     {
-        $post = Post::with('user')->find($id);
+        $post = Post::with('user')->findOrFail($id);
 
         return response()->json([
             'post' => $post
@@ -60,7 +59,14 @@ class PostController extends Controller
     // Update post
     public function updatePost(Request $request, $id)
     {
-        $post = Post::find($id);
+        $post = Post::findOrFail($id);
+
+        // Check if the logged-in user owns this post
+        abort_unless(
+            $post->user_id === $request->user()->id,
+            403,
+            'You are not authorized to update this post.'
+        );
 
         $request->validate([
             'title' => 'sometimes|required|string|max:255',
@@ -89,8 +95,15 @@ class PostController extends Controller
     // Delete post
     public function deletePost(Request $request, $id)
     {
-        $post = Post::find($id);
-        
+        $post = Post::findOrFail($id);
+
+        // Check if the logged-in user owns this post
+        abort_unless(
+            $post->user_id === $request->user()->id,
+            403,
+            'You are not authorized to delete this post.'
+        );
+
         if ($post->image) {
             Storage::disk('public')->delete($post->image);
         }
